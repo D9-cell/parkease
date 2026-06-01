@@ -1,0 +1,26 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ['prometheus:9090']
+
+  - job_name: parkease-services
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets:
+          - identity-svc:8081
+          - listing-svc:8082
+          - search-svc:8083
+          - booking-svc:8084
+          - payment-svc:8085
+          - notification-svc:8086
+          - trust-svc:8087
+          - analytics-svc:8088
+          - ai-svc:8089
+
+  - job_name: otel-collector
+    static_configs:
+      - targets: ['otel-collector:8888']

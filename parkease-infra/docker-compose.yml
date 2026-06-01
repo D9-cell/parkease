@@ -1,0 +1,209 @@
+services:
+  postgres:
+    extends:
+      file: docker-compose.infra.yml
+      service: postgres
+
+  redis:
+    extends:
+      file: docker-compose.infra.yml
+      service: redis
+
+  redpanda:
+    extends:
+      file: docker-compose.infra.yml
+      service: redpanda
+
+  minio:
+    extends:
+      file: docker-compose.infra.yml
+      service: minio
+
+  mailhog:
+    extends:
+      file: docker-compose.infra.yml
+      service: mailhog
+
+  clickhouse:
+    extends:
+      file: docker-compose.infra.yml
+      service: clickhouse
+
+  tempo:
+    extends:
+      file: docker-compose.infra.yml
+      service: tempo
+
+  otel-collector:
+    extends:
+      file: docker-compose.infra.yml
+      service: otel-collector
+
+  prometheus:
+    extends:
+      file: docker-compose.infra.yml
+      service: prometheus
+
+  grafana:
+    extends:
+      file: docker-compose.infra.yml
+      service: grafana
+
+  nexus:
+    extends:
+      file: docker-compose.infra.yml
+      service: nexus
+
+  migrate:
+    build:
+      context: ../parkease-db-migrations
+    container_name: parkease-migrate
+    environment:
+      GOOSE_DBSTRING: postgres://parkease:parkease@postgres:5432/parkease?sslmode=disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  identity-svc:
+    build:
+      context: ..
+      dockerfile: parkease-backend/Dockerfile.service
+      args:
+        MODULE_PATH: services/identity-svc
+    environment:
+      SERVER_PORT: 8081
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - '8081:8081'
+
+  listing-svc:
+    build:
+      context: ..
+      dockerfile: parkease-backend/Dockerfile.service
+      args:
+        MODULE_PATH: services/listing-svc
+    environment:
+      SERVER_PORT: 8082
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - '8082:8082'
+
+  search-svc:
+    build:
+      context: ..
+      dockerfile: parkease-backend/Dockerfile.service
+      args:
+        MODULE_PATH: services/search-svc
+    environment:
+      SERVER_PORT: 8083
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - '8083:8083'
+
+  booking-svc:
+    build:
+      context: ..
+      dockerfile: parkease-backend/Dockerfile.service
+      args:
+        MODULE_PATH: services/booking-svc
+    environment:
+      SERVER_PORT: 8084
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - '8084:8084'
+
+  payment-svc:
+    build:
+      context: ..
+      dockerfile: parkease-backend/Dockerfile.service
+      args:
+        MODULE_PATH: services/payment-svc
+    environment:
+      SERVER_PORT: 8085
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - '8085:8085'
+
+  notification-svc:
+    build:
+      context: ..
+      dockerfile: parkease-backend/Dockerfile.service
+      args:
+        MODULE_PATH: services/notification-svc
+    environment:
+      SERVER_PORT: 8086
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - '8086:8086'
+
+  trust-svc:
+    build:
+      context: ..
+      dockerfile: parkease-backend/Dockerfile.service
+      args:
+        MODULE_PATH: services/trust-svc
+    environment:
+      SERVER_PORT: 8087
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - '8087:8087'
+
+  analytics-svc:
+    build:
+      context: ..
+      dockerfile: parkease-backend/Dockerfile.service
+      args:
+        MODULE_PATH: services/analytics-svc
+    environment:
+      SERVER_PORT: 8088
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - '8088:8088'
+
+  ai-svc:
+    build:
+      context: ..
+      dockerfile: parkease-backend/Dockerfile.service
+      args:
+        MODULE_PATH: services/ai-svc
+    environment:
+      SERVER_PORT: 8089
+      SPRING_PROFILES_ACTIVE: local
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - '8089:8089'
+
+volumes:
+  postgres-data:
+  redpanda-data:
+  minio-data:
+  clickhouse-data:
+  prometheus-data:
+  grafana-data:
+  nexus-data:

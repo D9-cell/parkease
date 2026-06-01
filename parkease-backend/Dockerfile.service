@@ -1,0 +1,26 @@
+FROM maven:3.9.9-eclipse-temurin-21 AS builder
+
+ARG MODULE_PATH
+
+WORKDIR /workspace/parkease-backend
+
+COPY parkease-backend/pom.xml ./pom.xml
+COPY parkease-backend/seed ./seed
+COPY parkease-backend/services ./services
+COPY parkease-shared /workspace/parkease-shared
+
+RUN mvn -pl "${MODULE_PATH}" -am -DskipTests package
+
+FROM eclipse-temurin:21-jre-alpine
+
+ARG MODULE_PATH
+
+WORKDIR /app
+
+COPY --from=builder /workspace/parkease-backend/${MODULE_PATH}/target/*.jar /app/app.jar
+
+ENV SERVER_PORT=8080
+
+EXPOSE 8080
+
+ENTRYPOINT ["sh", "-c", "java ${JAVA_OPTS} -jar /app/app.jar --server.port=${SERVER_PORT}"]

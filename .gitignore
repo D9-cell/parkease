@@ -1,0 +1,9 @@
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+parkease-backend/**/target/
+parkease-web/**/node_modules/
+parkease-web/**/dist/
+parkease-web/**/.turbo/
+
